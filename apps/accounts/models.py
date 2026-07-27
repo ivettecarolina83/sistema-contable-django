@@ -2,6 +2,7 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -93,6 +94,44 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f'{self.email} ({self.role})'
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['dni_or_itin'], condition=~Q(dni_or_itin=''), name='unique_nonempty_identity_document'
+            ),
+            models.UniqueConstraint(
+                fields=['phone'], condition=~Q(phone=''), name='unique_nonempty_phone'
+            ),
+        ]
+
+
+class ClientAccount(TimeStampedModel):
+    """A separate accounting workspace, owned by one Client identity."""
+
+    class AccountType(models.TextChoices):
+        PERSONAL = 'NATURAL_PERSON', 'Personal'
+        BUSINESS = 'COMPANY', 'Business'
+
+    client = models.ForeignKey(User, on_delete=models.CASCADE, related_name='accounting_accounts')
+    account_type = models.CharField(max_length=20, choices=AccountType.choices)
+    assigned_administrator = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name='managed_accounting_accounts',
+        limit_choices_to={'role': User.Role.ADMINISTRATOR},
+    )
+    created_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='created_accounting_accounts')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['client', 'account_type'], name='one_account_type_per_client')
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.client.role != User.Role.CLIENT:
+            raise ValidationError({'client': 'An accounting account must belong to a Client user.'})
+        if self.assigned_administrator and self.assigned_administrator.role != User.Role.ADMINISTRATOR:
+            raise ValidationError({'assigned_administrator': 'Assigned user must be an Administrator.'})
 
 
 class Membership(TimeStampedModel):

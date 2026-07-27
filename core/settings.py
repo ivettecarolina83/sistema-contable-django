@@ -68,4 +68,9 @@ USE_TZ = True
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Local invitations are printed in the Django console. Production will replace
+# this provider through environment variables.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'no-reply@ledgerly.local'
+
 AUTH_USER_MODEL = 'accounts.User'

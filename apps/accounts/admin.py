@@ -3,6 +3,7 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from apps.accounts.models import (
     AuditLog,
+    ClientAccount,
     Membership,
     Module,
     PermissionAction,
@@ -46,3 +47,4 @@ admin.site.register(Module)
 admin.site.register(PermissionAction)
 admin.site.register(RolePermission)
 admin.site.register(UserActivationToken)
+admin.site.register(ClientAccount)

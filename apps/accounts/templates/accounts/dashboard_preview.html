@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerly | User access</title>
+  <link rel="stylesheet" href="{% static 'accounts/preview.css' %}">
+</head>
+<body class="dashboard-page">
+  <aside class="sidebar">
+    <div class="brand">Ledger<span>ly</span></div>
+    <p class="workspace">MASTER WORKSPACE</p>
+    <nav><a href="#">Overview</a><a class="active" href="#">Users &amp; access</a><a href="#">Administrators</a><a href="#">Clients</a><a href="#">Audit log</a></nav>
+    <div class="sidebar-footer"><div class="avatar">IC</div><div><b>Ivette Carolina</b><small>Master account</small></div></div>
+  </aside>
+  <main class="dashboard-main">
+    <header><div><p class="eyebrow dark">MODULE 1 · USERS</p><h1>Access and invitations.</h1><p class="muted">Preview of the exact rules for Master, Administrator, and Client accounts.</p></div><a class="outline button-link" href="{% url 'accounts:invite_user' %}">+ Invite user</a></header>
+    <section class="metrics">
+      <article><p>Roles configured</p><strong>3</strong><span>Master, Administrator, Client</span></article>
+      <article><p>Invitation validity</p><strong>24h</strong><span>Single-use secure link</span></article>
+      <article><p>Re-send rule</p><strong>1</strong><span>New link invalidates the prior one</span></article>
+    </section>
+    <section class="content-grid">
+      <article class="card clients"><div class="card-title"><div><h2>Role rules</h2><p>Each role receives only the access needed for its work.</p></div></div><div class="role-list">{% for role in role_rules %}<section class="role-rule"><h3>{{ role.label }}</h3><p>{{ role.description }}</p><ul>{% for permission in role.permissions %}<li>{{ permission }}</li>{% endfor %}</ul></section>{% endfor %}</div></article>
+      <article class="card activity"><div class="card-title"><div><h2>Invitation security</h2><p>Applied to Administrators and Clients</p></div></div><div class="timeline"><p><b>Master creates</b> the basic record: name, ID/ITIN, email and phone.<small>Account stays inactive</small></p><p><b>Secure email link</b> is unique, one-time, and expires after 24 hours.<small>No temporary shared password</small></p><p><b>Re-send invitation</b> issues a fresh link and invalidates the earlier one.<small>Action is recorded in audit history</small></p><p><b>User activates</b> by setting a personal password and completing the profile.<small>Role-specific menu loads after activation</small></p></div></article>
+    </section>
+  </main>
+</body>
+</html>
