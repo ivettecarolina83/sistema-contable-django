@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerly | Create Master</title>
+  <link rel="stylesheet" href="{% static 'accounts/preview.css' %}">
+</head>
+<body class="activation-page">
+  <main class="activation-card">
+    <div class="brand">Ledger<span>ly</span></div>
+    <p class="eyebrow dark">SECURE FIRST SETUP</p>
+    <h1>Create the Master account</h1>
+    <p class="muted">This form is available only once. Enter your email and password directly here.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="message error">{{ form.non_field_errors|striptags }}</p>{% endif %}
+      <label for="id_first_name">First name</label><input id="id_first_name" name="first_name" value="{{ form.first_name.value|default:'' }}" autocomplete="given-name" required>{% if form.first_name.errors %}<p class="field-error">{{ form.first_name.errors|striptags }}</p>{% endif %}
+      <label for="id_last_name">Last name</label><input id="id_last_name" name="last_name" value="{{ form.last_name.value|default:'' }}" autocomplete="family-name" required>{% if form.last_name.errors %}<p class="field-error">{{ form.last_name.errors|striptags }}</p>{% endif %}
+      <label for="id_email">Email address</label><input id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" autocomplete="email" required>{% if form.email.errors %}<p class="field-error">{{ form.email.errors|striptags }}</p>{% endif %}
+      <label for="id_password">Password</label><div class="password-input"><input id="id_password" name="password" type="password" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-toggle="id_password" aria-label="Show password">Show</button></div>{% if form.password.errors %}<p class="field-error">{{ form.password.errors|striptags }}</p>{% endif %}
+      <label for="id_password_confirmation">Confirm password</label><div class="password-input"><input id="id_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-toggle="id_password_confirmation" aria-label="Show confirmation password">Show</button></div>{% if form.password_confirmation.errors %}<p class="field-error">{{ form.password_confirmation.errors|striptags }}</p>{% endif %}
+      <button type="submit">Create Master account <span>→</span></button>
+    </form>
+  </main>
+  <script>
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        button.textContent = showing ? 'Show' : 'Hide';
+        button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      });
+    });
+  </script>
+</body>
+</html>

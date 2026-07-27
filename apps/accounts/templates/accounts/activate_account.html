@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerly | Activate account</title>
+  <link rel="stylesheet" href="{% static 'accounts/preview.css' %}">
+</head>
+<body class="activation-page">
+  <main class="activation-card">
+    <div class="brand">Ledger<span>ly</span></div>
+    <p class="eyebrow dark">SECURE ACTIVATION</p>
+    <h1>Set your password</h1>
+    <p class="muted">This invitation is valid for 24 hours and can be used only once.</p>
+    {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label for="password">New password</label>
+      <div class="password-input"><input id="password" name="password" type="password" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password">Show</button></div>
+      <label for="password_confirmation">Confirm password</label>
+      <div class="password-input"><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-toggle="password_confirmation" aria-label="Show confirmation password">Show</button></div>
+      <button type="submit">Activate account <span>→</span></button>
+    </form>
+  </main>
+  <script>
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        button.textContent = showing ? 'Show' : 'Hide';
+        button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      });
+    });
+  </script>
+</body>
+</html>

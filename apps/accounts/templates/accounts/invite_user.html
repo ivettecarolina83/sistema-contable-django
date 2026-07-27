@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerly | Invite user</title>
+  <link rel="stylesheet" href="{% static 'accounts/preview.css' %}">
+</head>
+<body class="activation-page">
+  <main class="activation-card invitation-card">
+    <a class="back-link" href="{% url 'accounts:dashboard_preview' %}">← Back to Users &amp; access</a>
+    <div class="brand">Ledger<span>ly</span></div>
+    <p class="eyebrow dark">MASTER ONLY</p>
+    <h1>Invite a user</h1>
+    <p class="muted">The account remains inactive until the invited person activates it from their one-time 24-hour link.</p>
+    {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+    <form method="post" id="invite-form" novalidate>
+      {% csrf_token %}
+      <label for="id_role">Account type</label>
+      <select id="id_role" name="role" required>{% for value, label in form.role.field.choices %}<option value="{{ value }}"{% if form.role.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% if form.role.errors %}<p class="field-error">{{ form.role.errors|striptags }}</p>{% endif %}
+      <div class="two-columns"><div><label for="id_first_name">First name</label><input id="id_first_name" name="first_name" value="{{ form.first_name.value|default:'' }}" required>{% if form.first_name.errors %}<p class="field-error">{{ form.first_name.errors|striptags }}</p>{% endif %}</div><div><label for="id_last_name">Last name</label><input id="id_last_name" name="last_name" value="{{ form.last_name.value|default:'' }}" required>{% if form.last_name.errors %}<p class="field-error">{{ form.last_name.errors|striptags }}</p>{% endif %}</div></div>
+      <fieldset class="document-type"><legend>Identification type</legend>{% for value, label in form.identity_document_type.field.choices %}<label class="radio-option"><input type="radio" name="identity_document_type" value="{{ value }}"{% if form.identity_document_type.value|default:'DNI' == value %} checked{% endif %}> {{ label }}</label>{% endfor %}</fieldset>{% if form.identity_document_type.errors %}<p class="field-error">{{ form.identity_document_type.errors|striptags }}</p>{% endif %}
+      <label for="id_dni_or_itin">DNI or ITIN number</label><input id="id_dni_or_itin" name="dni_or_itin" value="{{ form.dni_or_itin.value|default:'' }}" inputmode="numeric" maxlength="11" aria-describedby="id-document-help document-client-error" required><p id="id-document-help" class="helper-text">Choose the type first: DNI requires 7 digits; ITIN requires 9 digits. Spaces and hyphens are allowed.</p><p id="document-client-error" class="field-error client-error" hidden></p>{% if form.dni_or_itin.errors %}<p class="field-error">{{ form.dni_or_itin.errors|striptags }}</p>{% endif %}
+      <label for="id_email">Email address</label><input id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" autocomplete="email" aria-describedby="email-client-error" required><p id="email-client-error" class="field-error client-error" hidden></p>{% if form.email.errors %}<p class="field-error">{{ form.email.errors|striptags }}</p>{% endif %}
+      <label for="id_phone">U.S. phone number</label><input id="id_phone" name="phone" value="{{ form.phone.value|default:'' }}" autocomplete="tel" inputmode="tel" placeholder="+1 202 555 0123" aria-describedby="id-phone-help phone-client-error" required><p id="id-phone-help" class="helper-text">Enter 10 digits, or +1 followed by 10 digits.</p><p id="phone-client-error" class="field-error client-error" hidden></p>{% if form.phone.errors %}<p class="field-error">{{ form.phone.errors|striptags }}</p>{% endif %}
+      <div id="client-type-field"><label for="id_client_type">Account type</label><select id="id_client_type" name="client_type"><option value="">Select account type</option>{% for value, label in form.client_type.field.choices %}{% if value %}<option value="{{ value }}"{% if form.client_type.value == value %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select>{% if form.client_type.errors %}<p class="field-error">{{ form.client_type.errors|striptags }}</p>{% endif %}</div>
+      <div id="administrator-field"><label for="id_assigned_administrator">Assigned administrator</label><select id="id_assigned_administrator" name="assigned_administrator"><option value="">Select an administrator</option>{% for administrator in form.assigned_administrator.field.queryset %}<option value="{{ administrator.pk }}"{% if form.assigned_administrator.value|stringformat:'s' == administrator.pk|stringformat:'s' %} selected{% endif %}>{{ administrator.first_name }} {{ administrator.last_name }} — {{ administrator.email }}{% if not administrator.is_active %} (pending activation){% endif %}</option>{% endfor %}</select><p class="helper-text">Pending Administrators can be assigned; they must activate their account before working with clients.</p>{% if form.assigned_administrator.errors %}<p class="field-error">{{ form.assigned_administrator.errors|striptags }}</p>{% endif %}</div>
+      <button type="submit">Create invitation <span>→</span></button>
+    </form>
+  </main>
+  <script>
+    const role = document.getElementById('id_role');
+    const administratorField = document.getElementById('administrator-field');
+    const administratorSelect = document.getElementById('id_assigned_administrator');
+    const clientTypeField = document.getElementById('client-type-field');
+    const clientTypeSelect = document.getElementById('id_client_type');
+    function updateAdministratorField() { const isClient = role.value === 'CLIENT'; administratorField.hidden = !isClient; administratorSelect.required = isClient; clientTypeField.hidden = !isClient; clientTypeSelect.required = isClient; }
+    role.addEventListener('change', updateAdministratorField); updateAdministratorField();
+    const email = document.getElementById('id_email');
+    const phone = document.getElementById('id_phone');
+    const documentNumber = document.getElementById('id_dni_or_itin');
+    const documentTypes = document.querySelectorAll('input[name="identity_document_type"]');
+    function setInlineError(input, elementId, message) { const error = document.getElementById(elementId); error.textContent = message; error.hidden = !message; input.classList.toggle('input-error', Boolean(message)); }
+    function selectedDocumentType() { return document.querySelector('input[name="identity_document_type"]:checked').value; }
+    function validateEmail() { const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()); setInlineError(email, 'email-client-error', email.value && !valid ? 'Enter a valid email address, including @.' : ''); }
+    function validatePhone() { const digits = phone.value.replace(/\D/g, ''); const valid = digits.length === 10 || (digits.length === 11 && digits.startsWith('1')); setInlineError(phone, 'phone-client-error', phone.value && !valid ? 'Enter 10 digits, or +1 followed by 10 digits.' : ''); }
+    function validateDocument() { const digits = documentNumber.value.replace(/[\s-]/g, ''); const required = selectedDocumentType() === 'DNI' ? 7 : 9; setInlineError(documentNumber, 'document-client-error', documentNumber.value && (!/^\d+$/.test(digits) || digits.length !== required) ? `${selectedDocumentType()} must contain exactly ${required} digits.` : ''); }
+    email.addEventListener('blur', validateEmail); phone.addEventListener('blur', validatePhone); documentNumber.addEventListener('blur', validateDocument); documentTypes.forEach((option) => option.addEventListener('change', validateDocument));
+  </script>
+</body>
+</html>
